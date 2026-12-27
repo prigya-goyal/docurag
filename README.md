@@ -10,6 +10,12 @@ A full-stack RAG platform that lets users upload documents into knowledge bases,
 
 Built with **React, TypeScript, FastAPI, Python, ChromaDB, SQLAlchemy, and the Gemini API**.
 
+## Live Demo
+
+**[Try DocuRAG](https://docurag-1.onrender.com)**
+
+Create an account, upload a document and ask a question. The first request can take about a minute because the free server sleeps when idle. Demo data may be reset, so please don't upload anything private.
+
 ## 📸 Screenshots
 
 **Answer with clickable citations**
