@@ -1,3 +1,5 @@
+import time
+
 from google import genai
 from google.genai import errors, types
 from tenacity import retry, retry_if_exception, stop_after_attempt, wait_exponential
@@ -8,10 +10,15 @@ from app.services.embeddings.base import EmbeddingProvider
 # (see Matryoshka Representation Learning note in Gemini Embedding docs).
 OUTPUT_DIMENSIONS = 768
 
+# The free tier allows 100 embedded texts per minute. 20 texts every 15 seconds
+# is about 80 per minute, which leaves some room for live search queries.
+BATCH_SIZE = 20
+SECONDS_BETWEEN_BATCHES = 15
+
 
 def _is_rate_limit_error(exc: BaseException) -> bool:
     # Only retry on 429 (quota/rate limit) — a real auth or bad-request error
-    # should fail immediately rather than silently retrying 4 times.
+    # should fail immediately rather than silently retrying.
     return isinstance(exc, errors.ClientError) and getattr(exc, "code", None) == 429
 
 
@@ -33,10 +40,9 @@ class GeminiEmbeddingProvider(EmbeddingProvider):
     types, which the model is specifically tuned for and meaningfully
     improves retrieval quality over treating queries and documents the same.
 
-    The free tier caps embedding calls at a fairly low requests-per-minute
-    limit, and a burst of activity (bulk document ingestion overlapping with
-    live queries) can exceed it. Retries with exponential backoff on 429s
-    rather than failing the whole document outright.
+    Document batches are paced to stay under the free-tier per-minute limit.
+    If a 429 still happens (e.g. two uploads at once), the call is retried
+    with exponential backoff rather than failing the whole document outright.
     """
 
     def __init__(self, api_key: str, model: str = "gemini-embedding-001"):
@@ -59,9 +65,10 @@ class GeminiEmbeddingProvider(EmbeddingProvider):
 
     def embed_documents(self, texts: list[str]) -> list[list[float]]:
         out: list[list[float]] = []
-        batch_size = 20  # keep request payloads modest
-        for i in range(0, len(texts), batch_size):
-            batch = texts[i : i + batch_size]
+        for i in range(0, len(texts), BATCH_SIZE):
+            if i > 0:
+                time.sleep(SECONDS_BETWEEN_BATCHES)
+            batch = texts[i : i + BATCH_SIZE]
             out.extend(self._embed_batch(batch, "RETRIEVAL_DOCUMENT"))
         return out
 
