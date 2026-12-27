@@ -91,7 +91,7 @@ def run_evaluation(db: Session, knowledge_base_id: str, config: dict | None = No
 
     for eq in questions:
         t0 = time.perf_counter()
-        result = answer_question(db, eq.question, knowledge_base_id, history=[])
+        result = answer_question(db, eq.question, knowledge_base_id, history=[],  use_cache=False)
         latency_ms = int((time.perf_counter() - t0) * 1000)
         latencies.append(latency_ms)
 

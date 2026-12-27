@@ -18,7 +18,7 @@ from app.core.cache import faq_cache, make_key
 from app.services.llm.factory import get_llm_provider
 from app.services.rag.grounding import compute_grounding, extract_citations
 from app.services.rag.prompts import SYSTEM_PROMPT, build_user_prompt
-from app.services.retrieval.hybrid import hybrid_retrieve
+from app.services.retrieval.hybrid import cache_fingerprint, hybrid_retrieve
 from app.services.retrieval.query_rewrite import rewrite_query
 from app.services.retrieval.rerank import rerank
 
@@ -29,6 +29,7 @@ def answer_question(
     knowledge_base_id: str,
     history: list[dict],
     document_ids: list[str] | None = None,
+    use_cache: bool = True,
 ) -> dict:
     timings: dict[str, int] = {}
     t0 = time.perf_counter()
@@ -39,8 +40,14 @@ def answer_question(
     # retrieval, reranking, AND the LLM generation call entirely on a hit —
     # this is the one that actually saves LLM quota.
     cache_key = None
-    if not history:
-        cache_key = make_key("faq", knowledge_base_id, question, ",".join(sorted(document_ids or [])))
+    if use_cache and not history:
+        cache_key = make_key(
+            "faq",
+            knowledge_base_id,
+            question,
+            ",".join(sorted(document_ids or [])),
+            cache_fingerprint(db, knowledge_base_id),
+        )
         cached = faq_cache.get(cache_key)
         if cached is not None:
             result = dict(cached)
@@ -50,7 +57,7 @@ def answer_question(
     rewritten_query = rewrite_query(question, history)
 
     t1 = time.perf_counter()
-    candidates = hybrid_retrieve(db, rewritten_query, knowledge_base_id, document_ids)
+    candidates = hybrid_retrieve(db, rewritten_query, knowledge_base_id, document_ids, use_cache)
     timings["retrieval_ms"] = int((time.perf_counter() - t1) * 1000)
 
     t2 = time.perf_counter()

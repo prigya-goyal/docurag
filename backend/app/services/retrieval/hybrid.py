@@ -4,9 +4,33 @@ from sqlalchemy.orm import Session
 
 from app.core.cache import make_key, retrieval_cache
 from app.core.config import get_settings
+from app.models.models import Document, ProcessingStatus
 from app.services.embeddings.factory import get_embedding_provider
 from app.services.retrieval.bm25_search import bm25_search
 from app.services.vectorstore.chroma_store import get_vector_store
+
+
+def cache_fingerprint(db: Session, knowledge_base_id: str) -> str:
+    """Changes whenever a cached result could be out of date: a document was
+    added or deleted, or a search setting was changed."""
+    settings = get_settings()
+    rows = (
+        db.query(Document.id)
+        .filter(
+            Document.knowledge_base_id == knowledge_base_id,
+            Document.status == ProcessingStatus.COMPLETED,
+        )
+        .order_by(Document.id)
+        .all()
+    )
+    return "|".join(
+        [
+            *(row.id for row in rows),
+            str(settings.RERANKER_ENABLED),
+            str(settings.HYBRID_VECTOR_WEIGHT),
+            str(settings.HYBRID_KEYWORD_WEIGHT),
+        ]
+    )
 
 
 def hybrid_retrieve(
@@ -14,6 +38,7 @@ def hybrid_retrieve(
     query: str,
     knowledge_base_id: str,
     document_ids: list[str] | None = None,
+    use_cache: bool = True,
 ) -> list[dict]:
     settings = get_settings()
 
@@ -21,11 +46,16 @@ def hybrid_retrieve(
     # + KB + document filter within the TTL window skips vector search, BM25,
     # and the merge/scoring step entirely.
     cache_key = make_key(
-        "hybrid_retrieve", knowledge_base_id, query, ",".join(sorted(document_ids or []))
+        "hybrid_retrieve",
+        knowledge_base_id,
+        query,
+        ",".join(sorted(document_ids or [])),
+        cache_fingerprint(db, knowledge_base_id),
     )
-    cached = retrieval_cache.get(cache_key)
+    cached = retrieval_cache.get(cache_key) if use_cache else None
     if cached is not None:
-        return cached
+        # Copies, because the reranker edits and re-sorts the list it is given.
+        return [dict(c) for c in cached]
 
     n = settings.RETRIEVAL_CANDIDATES
 
@@ -72,5 +102,6 @@ def hybrid_retrieve(
         )
 
     candidates.sort(key=lambda c: c["hybrid_score"], reverse=True)
-    retrieval_cache.set(cache_key, candidates)
+    if use_cache:
+        retrieval_cache.set(cache_key, [dict(c) for c in candidates])
     return candidates
