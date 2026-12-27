@@ -41,7 +41,6 @@ export interface DocumentItem {
 }
 
 export interface Citation {
-
   index?: number | null;
   document_id: string;
   filename: string;
@@ -72,6 +71,7 @@ export interface ChatResponse {
   citations: Citation[];
   grounding_label: "HIGH" | "MEDIUM" | "LOW";
   grounding_score: number;
+  grounding_reason?: string;
   source_count: number;
   retrieved_chunks: number;
   retrieval_debug: RetrievedCandidateDebug[];

@@ -76,7 +76,7 @@ def answer_question(
     timings["generation_ms"] = int((time.perf_counter() - t3) * 1000)
 
     citations = extract_citations(top_chunks, answer)
-    grounding_label, grounding_score, grounding_reason = compute_grounding(top_chunks, answer)
+    grounding_label, grounding_score, grounding_reason = compute_grounding(top_chunks, answer, question)
 
     timings["total_ms"] = int((time.perf_counter() - t0) * 1000)
 
@@ -105,6 +105,7 @@ def answer_question(
         "grounding_reason": grounding_reason,
         "source_count": len({c["document_id"] for c in citations}),
         "retrieved_chunks": len(top_chunks),
+        "context_texts": [c["text"] for c in top_chunks],
         "debug_trace": debug_trace,
         "timings": timings,
         "usage": usage,

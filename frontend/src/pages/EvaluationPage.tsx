@@ -89,7 +89,7 @@ export default function EvaluationPage() {
   const latestRun = runs[0];
 
   return (
-    <div className="p-8 max-w-6xl">
+    <div className="p-4 md:p-8 max-w-6xl">
       <div className="flex items-center gap-2 mb-1">
         <FlaskConical size={20} className="text-amber-500" />
         <h1 className="font-display text-3xl font-semibold text-ink-900 dark:text-ink-50">Evaluation</h1>
@@ -121,7 +121,7 @@ export default function EvaluationPage() {
           <div className="rounded-xl border border-ink-200 dark:border-ink-800 bg-white dark:bg-ink-900 p-4 md:col-span-3">
             <p className="text-xs text-ink-400">
               {latestRun.questions_tested} questions tested · avg latency {latestRun.avg_latency_ms}ms · run at{" "}
-              {new Date(latestRun.created_at).toLocaleString()}
+              {new Date(latestRun.created_at + "Z").toLocaleString()}
             </p>
           </div>
         </div>
@@ -221,7 +221,7 @@ export default function EvaluationPage() {
               <ul className="space-y-1 text-xs font-mono text-ink-400">
                 {runs.slice(0, 5).map((r) => (
                   <li key={r.id}>
-                    {new Date(r.created_at).toLocaleString()} — recall {(r.retrieval_recall * 100).toFixed(0)}%, faithfulness{" "}
+                    {new Date(r.created_at + "Z").toLocaleString()} — recall {(r.retrieval_recall * 100).toFixed(0)}%, faithfulness{" "}
                     {(r.answer_faithfulness * 100).toFixed(0)}%
                   </li>
                 ))}

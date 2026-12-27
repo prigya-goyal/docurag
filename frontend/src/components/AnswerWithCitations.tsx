@@ -17,27 +17,39 @@ export default function AnswerWithCitations({
   const findCitation = (n: number) =>
     citations.find((c, position) => (c.index ?? position + 1) === n);
 
+  const renderCitations = (segment: string) =>
+    segment.split(MARKER).map((part, i) => {
+      if (!/^\[\d/.test(part)) return <span key={i}>{part}</span>;
+
+      const numbers = part.slice(1, -1).split(",").map((n) => parseInt(n, 10));
+      return numbers.map((n, j) => {
+        const citation = findCitation(n);
+        if (!citation) return <span key={`${i}-${j}`}>[{n}]</span>;
+        return (
+          <button
+            key={`${i}-${j}`}
+            className="citation-mark"
+            onClick={() => onCitationClick(citation, n - 1)}
+            title={`${citation.filename} · page ${citation.page_number}`}
+          >
+            {n}
+          </button>
+        );
+      });
+    });
+
+  // Light Markdown only: "* item" bullets and **bold**.
+  const segments = text.replace(/^(\s*)[*-]\s+/gm, "$1• ").split(/(\*\*.+?\*\*)/g);
+
   return (
     <p className="whitespace-pre-wrap leading-relaxed">
-      {text.split(MARKER).map((part, i) => {
-        if (!/^\[\d/.test(part)) return <span key={i}>{part}</span>;
-
-        const numbers = part.slice(1, -1).split(",").map((n) => parseInt(n, 10));
-        return numbers.map((n, j) => {
-          const citation = findCitation(n);
-          if (!citation) return <span key={`${i}-${j}`}>[{n}]</span>;
-          return (
-            <button
-              key={`${i}-${j}`}
-              className="citation-mark"
-              onClick={() => onCitationClick(citation, n - 1)}
-              title={`${citation.filename} · page ${citation.page_number}`}
-            >
-              {n}
-            </button>
-          );
-        });
-      })}
+      {segments.map((segment, i) =>
+        segment.length > 4 && segment.startsWith("**") && segment.endsWith("**") ? (
+          <strong key={i}>{renderCitations(segment.slice(2, -2))}</strong>
+        ) : (
+          <span key={i}>{renderCitations(segment)}</span>
+        )
+      )}
     </p>
   );
 }

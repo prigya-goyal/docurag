@@ -28,16 +28,16 @@ export default function AppLayout() {
   const navigate = useNavigate();
 
   return (
-    <div className="flex min-h-screen bg-ink-50 dark:bg-ink-950 text-ink-900 dark:text-ink-100">
-      <aside className="w-60 shrink-0 border-r border-ink-200 dark:border-ink-800 flex flex-col">
-        <div className="h-16 flex items-center gap-2 px-5 border-b border-ink-200 dark:border-ink-800">
+    <div className="flex flex-col md:flex-row min-h-screen bg-ink-50 dark:bg-ink-950 text-ink-900 dark:text-ink-100">
+      <aside className="w-full md:w-60 shrink-0 border-b md:border-b-0 md:border-r border-ink-200 dark:border-ink-800 flex flex-col">
+        <div className="h-14 md:h-16 flex items-center gap-2 px-5 md:border-b border-ink-200 dark:border-ink-800">
           <div className="w-7 h-7 rounded-md bg-amber-500 flex items-center justify-center text-ink-950 font-bold text-sm">
             <FileStack size={16} strokeWidth={2.5} />
           </div>
           <span className="font-display text-lg font-semibold tracking-tight">DocuRAG</span>
         </div>
 
-        <nav className="flex-1 px-3 py-4 space-y-1">
+        <nav className="flex md:block md:flex-1 overflow-x-auto px-3 pb-2 md:py-4 gap-1 md:space-y-1">
           {navItems.map((item) => (
             <NavLink
               key={item.to}
@@ -45,7 +45,7 @@ export default function AppLayout() {
               end={item.end}
               className={({ isActive }) =>
                 clsx(
-                  "flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors",
+                  "flex items-center gap-3 px-3 py-2 rounded-lg whitespace-nowrap text-sm font-medium transition-colors",
                   isActive
                     ? "bg-ink-900 text-ink-50 dark:bg-ink-100 dark:text-ink-950"
                     : "text-ink-500 hover:text-ink-900 hover:bg-ink-100 dark:text-ink-400 dark:hover:text-ink-50 dark:hover:bg-ink-800"
@@ -58,15 +58,15 @@ export default function AppLayout() {
           ))}
         </nav>
 
-        <div className="p-3 border-t border-ink-200 dark:border-ink-800 space-y-1">
+        <div className="flex md:block items-center px-3 pb-2 md:p-3 md:border-t border-ink-200 dark:border-ink-800 md:space-y-1">
           <button
             onClick={toggle}
-            className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-ink-500 hover:bg-ink-100 dark:text-ink-400 dark:hover:bg-ink-800"
+            className="md:w-full flex items-center gap-3 px-3 py-2 rounded-lg whitespace-nowrap text-sm font-medium text-ink-500 hover:bg-ink-100 dark:text-ink-400 dark:hover:bg-ink-800"
           >
             {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
             {theme === "dark" ? "Light mode" : "Dark mode"}
           </button>
-          <div className="flex items-center gap-3 px-3 py-2">
+          <div className="flex flex-1 min-w-0 items-center gap-3 px-3 py-2">
             <div className="w-7 h-7 rounded-full bg-teal-500/20 text-teal-600 dark:text-teal-400 flex items-center justify-center text-xs font-semibold shrink-0">
               {user?.full_name?.[0]?.toUpperCase() ?? "?"}
             </div>

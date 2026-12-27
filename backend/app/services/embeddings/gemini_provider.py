@@ -18,7 +18,7 @@ SECONDS_BETWEEN_BATCHES = 15
 
 def _is_rate_limit_error(exc: BaseException) -> bool:
     # Only retry on 429 (quota/rate limit) — a real auth or bad-request error
-    # should fail immediately rather than silently retrying.
+    # should fail immediately rather than silently retrying 4 times.
     return isinstance(exc, errors.ClientError) and getattr(exc, "code", None) == 429
 
 
@@ -40,9 +40,10 @@ class GeminiEmbeddingProvider(EmbeddingProvider):
     types, which the model is specifically tuned for and meaningfully
     improves retrieval quality over treating queries and documents the same.
 
-    Document batches are paced to stay under the free-tier per-minute limit.
-    If a 429 still happens (e.g. two uploads at once), the call is retried
-    with exponential backoff rather than failing the whole document outright.
+    The free tier caps embedding calls at a fairly low requests-per-minute
+    limit, and a burst of activity (bulk document ingestion overlapping with
+    live queries) can exceed it. Retries with exponential backoff on 429s
+    rather than failing the whole document outright.
     """
 
     def __init__(self, api_key: str, model: str = "gemini-embedding-001"):

@@ -15,6 +15,7 @@ interface DisplayMessage {
   citations: Citation[];
   grounding_label?: string;
   grounding_score?: number;
+  grounding_reason?: string;
   latency_ms?: Record<string, number>;
   feedback?: string;
 }
@@ -96,6 +97,7 @@ export default function ChatTab({ kbId }: { kbId: string }) {
           citations: data.citations,
           grounding_label: data.grounding_label,
           grounding_score: data.grounding_score,
+          grounding_reason: data.grounding_reason,
           latency_ms: data.latency_ms,
         },
       ]);
@@ -127,8 +129,8 @@ export default function ChatTab({ kbId }: { kbId: string }) {
   }
 
   return (
-    <div className="flex h-[calc(100vh-220px)] min-h-[500px] rounded-xl border border-ink-200 dark:border-ink-800 overflow-hidden">
-      <div className="w-56 shrink-0 border-r border-ink-200 dark:border-ink-800 flex flex-col bg-ink-50/50 dark:bg-ink-900/50">
+    <div className="flex flex-col md:flex-row h-[calc(100vh-220px)] min-h-[500px] rounded-xl border border-ink-200 dark:border-ink-800 overflow-hidden">
+      <div className="w-full md:w-56 max-h-32 md:max-h-none shrink-0 border-b md:border-b-0 md:border-r border-ink-200 dark:border-ink-800 flex flex-col bg-ink-50/50 dark:bg-ink-900/50">
         <button
           onClick={startNewConversation}
           className="flex items-center gap-2 m-3 px-3 py-2 rounded-lg text-sm font-medium bg-white dark:bg-ink-800 border border-ink-200 dark:border-ink-700 hover:border-amber-500/50"
@@ -155,8 +157,8 @@ export default function ChatTab({ kbId }: { kbId: string }) {
         </div>
       </div>
 
-      <div className="flex-1 flex flex-col min-w-0">
-        <div className="flex-1 overflow-y-auto p-6 space-y-5">
+      <div className="flex-1 flex flex-col min-w-0 min-h-0">
+        <div className="flex-1 overflow-y-auto p-4 md:p-6 space-y-5">
           {messages.length === 0 && (
             <div className="h-full flex flex-col items-center justify-center text-center text-ink-400">
               <Sparkles size={22} className="mb-2 text-amber-500" />
@@ -180,7 +182,7 @@ export default function ChatTab({ kbId }: { kbId: string }) {
                     />
                   </div>
                   <div className="flex items-center gap-3 mt-2 px-1 flex-wrap">
-                    {m.grounding_label && <GroundingBadge label={m.grounding_label} score={m.grounding_score} />}
+                    {m.grounding_label && <GroundingBadge label={m.grounding_label} score={m.grounding_score} reason={m.grounding_reason} />}
                     {m.citations.length > 0 && (
                       <span className="text-xs text-ink-400">
                         {m.citations.length} source{m.citations.length > 1 ? "s" : ""}
@@ -204,6 +206,9 @@ export default function ChatTab({ kbId }: { kbId: string }) {
                       </button>
                     </div>
                   </div>
+                  {m.grounding_label === "LOW" && m.grounding_reason?.startsWith("Check") && (
+                    <p className="text-xs text-rose-500 mt-1.5 px-1">{m.grounding_reason}</p>
+                  )}
                   {feedbackTarget === m.id && (
                     <div className="flex flex-wrap gap-1.5 mt-2 px-1">
                       {FEEDBACK_REASONS.map((r) => (

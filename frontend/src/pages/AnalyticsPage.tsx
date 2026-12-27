@@ -10,7 +10,7 @@ export default function AnalyticsPage() {
   }, []);
 
   return (
-    <div className="p-8 max-w-5xl">
+    <div className="p-4 md:p-8 max-w-5xl">
       <h1 className="font-display text-3xl font-semibold text-ink-900 dark:text-ink-50 mb-1">Analytics</h1>
       <p className="text-sm text-ink-400 mb-8">Usage, latency, and feedback across your knowledge bases.</p>
 

@@ -33,7 +33,7 @@ export default function KnowledgeBaseDetailPage() {
   if (!kbId) return null;
 
   return (
-    <div className="p-8 max-w-6xl">
+    <div className="p-4 md:p-8 max-w-6xl">
       <Link to="/knowledge-bases" className="inline-flex items-center gap-1.5 text-sm text-ink-400 hover:text-ink-900 dark:hover:text-ink-50 mb-4">
         <ArrowLeft size={14} /> Knowledge bases
       </Link>
@@ -47,13 +47,13 @@ export default function KnowledgeBaseDetailPage() {
         <Skeleton className="h-10 w-64 mb-6" />
       )}
 
-      <div className="flex gap-1 border-b border-ink-200 dark:border-ink-800 mb-6">
+      <div className="flex gap-1 overflow-x-auto border-b border-ink-200 dark:border-ink-800 mb-6">
         {TABS.map((t) => (
           <button
             key={t.key}
             onClick={() => setTab(t.key)}
             className={clsx(
-              "px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors",
+              "px-4 py-2.5 text-sm font-medium whitespace-nowrap border-b-2 transition-colors",
               tab === t.key
                 ? "border-amber-500 text-ink-900 dark:text-ink-50"
                 : "border-transparent text-ink-400 hover:text-ink-700 dark:hover:text-ink-200"

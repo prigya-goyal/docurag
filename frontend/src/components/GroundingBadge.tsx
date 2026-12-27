@@ -7,7 +7,7 @@ const config = {
   LOW: { icon: ShieldAlert, classes: "bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30" },
 };
 
-export default function GroundingBadge({ label, score }: { label: string; score?: number }) {
+export default function GroundingBadge({ label, score, reason }: { label: string; score?: number; reason?: string }) {
   const c = config[label as keyof typeof config] ?? config.LOW;
   const Icon = c.icon;
   return (
@@ -16,7 +16,7 @@ export default function GroundingBadge({ label, score }: { label: string; score?
         "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-semibold border font-mono",
         c.classes
       )}
-      title={score !== undefined ? `Grounding score: ${score.toFixed(2)}` : undefined}
+      title={[score !== undefined && `Grounding score: ${score.toFixed(2)}`, reason].filter(Boolean).join(" · ") || undefined}
     >
       <Icon size={12} />
       {label}

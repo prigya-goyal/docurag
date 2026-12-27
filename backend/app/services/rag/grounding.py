@@ -9,6 +9,7 @@ Score inputs:
   - top reranker score (or hybrid score if reranker disabled)
   - number of distinct supporting sources
   - whether the model itself emitted the "not found" phrase
+  - whether every number in the answer appears in the retrieved text
 """
 from __future__ import annotations
 
@@ -41,13 +42,34 @@ def _build_citation(index: int, chunk: dict) -> dict:
     }
 
 
-def compute_grounding(chunks: list[dict], answer: str) -> tuple[str, float, str]:
+NUMBER_PATTERN = re.compile(r"\d+(?:,\d{3})*(?:\.\d+)?")
+
+
+def _numbers(text: str) -> set[str]:
+    return {n.replace(",", "") for n in NUMBER_PATTERN.findall(text)}
+
+
+def unsupported_numbers(chunks: list[dict], answer: str, question: str = "") -> list[str]:
+    """Numbers the answer states that appear in neither the retrieved text nor
+    the question. Also flags correct sums the model worked out by itself, so
+    treat it as "please check", not proof of a mistake."""
+    text = CITATION_PATTERN.sub("", answer)
+    text = re.sub(r"(?m)^\s*\d+[.)]\s", "", text)  # list numbering: "1. ..."
+    allowed = _numbers(question + " " + " ".join(c["text"] for c in chunks))
+    return sorted(_numbers(text) - allowed)
+
+
+def compute_grounding(chunks: list[dict], answer: str, question: str = "") -> tuple[str, float, str]:
     """Returns (label, score, reason)."""
     if NOT_FOUND_PHRASE.lower() in answer.lower():
         return "LOW", 0.0, "No retrieved passage sufficiently supports the requested answer."
 
     if not chunks:
         return "LOW", 0.0, "No chunks were retrieved for this query."
+
+    missing = unsupported_numbers(chunks, answer, question)
+    if missing:
+        return "LOW", 0.2, f"Check this answer: {', '.join(missing)} not found in the retrieved text."
 
     top_scores = [c.get("reranker_score") if c.get("reranker_score") is not None else c.get("hybrid_score", 0) for c in chunks]
     top_score = max(top_scores) if top_scores else 0.0

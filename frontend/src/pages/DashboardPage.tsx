@@ -25,7 +25,7 @@ export default function DashboardPage() {
   }, []);
 
   return (
-    <div className="p-8 max-w-6xl">
+    <div className="p-4 md:p-8 max-w-6xl">
       <div className="mb-8">
         <h1 className="font-display text-3xl font-semibold text-ink-900 dark:text-ink-50">Dashboard</h1>
         <p className="text-sm text-ink-400 mt-1">Upload your knowledge. Ask questions. Get grounded answers.</p>

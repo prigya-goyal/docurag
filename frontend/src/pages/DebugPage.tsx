@@ -32,7 +32,7 @@ export default function DebugPage() {
   }
 
   return (
-    <div className="p-8 max-w-6xl">
+    <div className="p-4 md:p-8 max-w-6xl">
       <div className="flex items-center gap-2 mb-1">
         <Bug size={20} className="text-teal-500" />
         <h1 className="font-display text-3xl font-semibold text-ink-900 dark:text-ink-50">Retrieval debugger</h1>

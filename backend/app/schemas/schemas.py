@@ -120,6 +120,7 @@ class ChatResponse(BaseModel):
     citations: list[Citation]
     grounding_label: str
     grounding_score: float
+    grounding_reason: str = ""
     source_count: int
     retrieved_chunks: int
     retrieval_debug: list[RetrievedCandidateDebug]

@@ -1,7 +1,12 @@
 from google import genai
-from google.genai import types
+from google.genai import errors, types
+from tenacity import retry, retry_if_exception, stop_after_attempt, wait_exponential
 
 from app.services.llm.base import LLMProvider
+
+
+def _is_rate_limit_error(exc: BaseException) -> bool:
+    return isinstance(exc, errors.ClientError) and getattr(exc, "code", None) == 429
 
 
 class GeminiProvider(LLMProvider):
@@ -14,6 +19,12 @@ class GeminiProvider(LLMProvider):
         self.client = genai.Client(api_key=api_key)
         self.model = model
 
+    @retry(
+        retry=retry_if_exception(_is_rate_limit_error),
+        wait=wait_exponential(multiplier=2, min=4, max=30),
+        stop=stop_after_attempt(5),
+        reraise=True,
+    )
     def generate(self, system: str, user: str, max_tokens: int = 1024) -> str:
         response = self.client.models.generate_content(
             model=self.model,

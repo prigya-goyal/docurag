@@ -65,6 +65,11 @@ class Settings(BaseSettings):
     # --- Grounding / safety thresholds ---
     MIN_GROUNDING_SCORE: float = 0.35       # below this -> "not found"
 
+    # --- Evaluation ---
+    # Each question makes about 2 LLM calls; the pause keeps a run under
+    # free-tier per-minute limits. Set to 0 on a paid plan.
+    EVAL_SECONDS_BETWEEN_QUESTIONS: float = 8.0
+
     # --- CORS ---
     CORS_ORIGINS: list[str] = ["http://localhost:5173", "http://localhost:3000"]
 

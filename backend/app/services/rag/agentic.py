@@ -60,7 +60,7 @@ def agentic_answer(db: Session, question: str, knowledge_base_id: str, document_
     answer = llm.generate(system=SYSTEM_PROMPT, user=user_prompt, max_tokens=1200)
 
     citations = extract_citations(all_chunks, answer)
-    grounding_label, grounding_score, grounding_reason = compute_grounding(all_chunks, answer)
+    grounding_label, grounding_score, grounding_reason = compute_grounding(all_chunks, answer, question)
 
     return {
         "answer": answer,

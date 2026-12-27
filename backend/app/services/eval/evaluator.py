@@ -21,14 +21,19 @@ Metrics:
 """
 from __future__ import annotations
 
+import logging
 import re
 import time
 
 from sqlalchemy.orm import Session
 
+from app.core.config import get_settings
 from app.models.models import EvalQuestion
 from app.services.llm.factory import get_llm_provider
+from app.services.rag.grounding import NOT_FOUND_PHRASE
 from app.services.rag.pipeline import answer_question
+
+logger = logging.getLogger(__name__)
 
 JUDGE_SYSTEM_PROMPT = """You are an evaluation judge for a RAG system. You will be given a QUESTION,
 the CONTEXT excerpts the system retrieved, and the ANSWER it generated. Score two things on a 0.0-1.0
@@ -38,7 +43,7 @@ scale each:
 Respond ONLY with JSON: {"faithfulness": 0.0-1.0, "relevance": 0.0-1.0}"""
 
 
-def _judge_answer(question: str, context_texts: list[str], answer: str) -> tuple[float, float]:
+def _judge_answer(question: str, context_texts: list[str], answer: str) -> tuple[float, float] | None:
     import json
 
     llm = get_llm_provider()
@@ -49,7 +54,9 @@ def _judge_answer(question: str, context_texts: list[str], answer: str) -> tuple
         parsed = json.loads(raw[raw.find("{") : raw.rfind("}") + 1])
         return float(parsed.get("faithfulness", 0)), float(parsed.get("relevance", 0))
     except Exception:
-        return 0.0, 0.0
+        # Unknown is not the same as zero: leave this question out of the average.
+        logger.warning("Judge failed for question: %s", question)
+        return None
 
 
 def _filenames_match(expected: str, actual: str) -> bool:
@@ -89,9 +96,12 @@ def run_evaluation(db: Session, knowledge_base_id: str, config: dict | None = No
     latencies = []
     details = []
 
-    for eq in questions:
+    pause = get_settings().EVAL_SECONDS_BETWEEN_QUESTIONS
+    for n, eq in enumerate(questions):
+        if n > 0:
+            time.sleep(pause)  # stay under the LLM's per-minute limit
         t0 = time.perf_counter()
-        result = answer_question(db, eq.question, knowledge_base_id, history=[],  use_cache=False)
+        result = answer_question(db, eq.question, knowledge_base_id, history=[], use_cache=False)
         latency_ms = int((time.perf_counter() - t0) * 1000)
         latencies.append(latency_ms)
 
@@ -110,9 +120,10 @@ def run_evaluation(db: Session, knowledge_base_id: str, config: dict | None = No
             )
             precision_scores.append(relevant / len(used_chunks) if used_chunks else 0.0)
 
-            faithfulness, relevance = _judge_answer(eq.question, [c["snippet"] for c in result["citations"]] or [c.get("text", "") for c in used_chunks], result["answer"])
-            faithfulness_scores.append(faithfulness)
-            relevance_scores.append(relevance)
+            judged = _judge_answer(eq.question, result["context_texts"], result["answer"])
+            if judged is not None:
+                faithfulness_scores.append(judged[0])
+                relevance_scores.append(judged[1])
 
             if eq.expected_document and eq.expected_page:
                 cited_correctly = any(
@@ -122,7 +133,7 @@ def run_evaluation(db: Session, knowledge_base_id: str, config: dict | None = No
                 citation_scores.append(1.0 if cited_correctly else 0.0)
         else:
             unanswerable_total += 1
-            correctly_refused = result["grounding_label"] == "LOW"
+            correctly_refused = NOT_FOUND_PHRASE.lower() in result["answer"].lower()
             if correctly_refused:
                 unanswerable_correct += 1
 
