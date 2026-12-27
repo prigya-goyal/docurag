@@ -1,148 +1,183 @@
-DocuRAG – Universal Document Intelligence & RAG Platform
+# DocuRAG – Universal Document Intelligence & RAG Platform
 
 A production-style full-stack Retrieval-Augmented Generation platform.
 
-Upload • Ask • Cite • Evaluate
+---
+
+## Upload • Ask • Cite • Evaluate
 
 A full-stack RAG platform that lets users upload documents into knowledge bases, ask natural-language questions, and get grounded answers with exact page-level citations — backed by hybrid retrieval, optional cross-encoder reranking, a grounding confidence score, and an evaluation engine that measures quality from live pipeline runs.
 
-Built with React, TypeScript, FastAPI, Python, ChromaDB, SQLAlchemy, and the Gemini API.
+Built with **React, TypeScript, FastAPI, Python, ChromaDB, SQLAlchemy, and the Gemini API**.
 
-📸 Screenshots
+## 📸 Screenshots
 
-Answer with clickable citations
+**Answer with clickable citations**
 
-Answer with citations
+![Answer with citations](docs/answer.png)
 
-Refuses when the answer is not in the document
+**Refuses when the answer is not in the document**
 
-Refusal
+![Refusal](docs/refusal.png)
 
-📖 Overview
+## 📖 Overview
 
 DocuRAG demonstrates a complete modern RAG pipeline rather than a basic "chat with PDF" demo: document ingestion with OCR fallback, structure-aware chunking, hybrid vector + BM25 retrieval, reranking, conversational query rewriting, grounded generation with citation traceability, and a developer-facing retrieval debugger and evaluation dashboard.
 
 The project follows a modular, provider-agnostic architecture — every AI component (LLM, embeddings, reranker) is swappable via environment variables with zero hard-coded API keys — and can be run with Docker.
 
-✨ Highlights
-📄 Multi-format document ingestion (PDF, DOCX, PPTX, TXT, Markdown, CSV) with OCR fallback for scanned pages
-🔍 Hybrid retrieval — semantic vector search + BM25 keyword search, fused with configurable weights
-🎯 Optional cross-encoder reranking on top of hybrid candidates
-💬 Conversational RAG with automatic query rewriting for follow-up questions
-📌 Citation traceability — each citation links back to the retrieved document, page, and chunk
-🛡️ Refuses when the answer is not in the documents, shows a HIGH/MEDIUM/LOW grounding confidence score, and warns when a number in the answer is missing from the retrieved text
-🐛 Retrieval debugger showing vector/BM25/reranker scores behind any answer
-🧪 Evaluation engine computing real retrieval recall, context precision, faithfulness, citation accuracy, and unanswerable-question detection
-📊 A/B experiment comparison (e.g. hybrid+reranker vs. vector-only baseline)
-🔐 JWT authentication with per-user knowledge-base isolation
-⚡ Rate limiting and multi-layer caching (embeddings, retrieval, FAQ answers)
-🧩 Pluggable AI providers — Anthropic, OpenAI, or Gemini for LLM and embeddings, switchable via env vars
-🌙 Responsive dark/light UI with skeleton loaders and toast notifications
-✨ Features
-🤖 Grounded Question Answering
-Retrieval-grounded answers with inline [n] citation markers
-Click-through source viewer showing the exact retrieved page and passage
-Explicit refusal ("insufficient information") instead of fabricated answers
-Conversational follow-ups with automatic query rewriting from chat history
-Optional agentic mode that plans and runs multiple sub-searches for comparison-style questions
-📚 Knowledge Base Management
-Multiple isolated knowledge bases per user
-Drag-and-drop upload with live per-stage processing status (UPLOADING → OCR → CHUNKING → EMBEDDING → INDEXING → COMPLETED)
-Structure-aware chunking (page/section/heading-preserving, configurable size and overlap)
-🔎 Search & Retrieval
-Raw hybrid search view showing vector, BM25, and combined scores per chunk
-Metadata filtering by document or file type
-Document comparison — structured CHANGED / ADDED / REMOVED / UNCHANGED analysis across two or more documents
-📝 Content Tools
-Hierarchical map-reduce summarization for long documents (never blindly stuffs a whole document into the LLM)
-Multiple summary modes (executive summary, TL;DR, key points, explain simply)
-Quiz/question generation at easy/medium/hard difficulty, each grounded to a source citation
-🧪 Developer / Evaluation Tools
-Retrieval debugger: full query → candidates → reranking → final context → answer trace
-Evaluation dataset builder with answerable/unanswerable ground-truth questions
-Metrics computed from live pipeline runs: retrieval recall, context precision, answer faithfulness, citation accuracy, answer relevance, unanswerable detection
-Experiment history and baseline (vector-only, no reranker) comparison runs
-🔐 Security
-JWT authentication, per-user knowledge-base isolation enforced at the query level
-Documents treated as untrusted data — prompt-injection defenses with an adversarial test suite
-File type/size validation, rate limiting on every LLM-backed endpoint, no client-exposed API keys
-🏗️ System Architecture
-REST APIs (JWT)
-React + TypeScript UI
-FastAPI Backend
-Ingestion (OCR / chunking)
-Embeddings (Gemini / local)
-Hybrid Retrieval (Vector + BM25)
-Reranker (Cross-encoder)
-LLM Provider (Gemini / Anthropic / OpenAI)
-SQLite / PostgreSQL
-ChromaDB
-BM25 (in-process)
-🛠️ Tech Stack
+## ✨ Highlights
 
-Frontend
+- 📄 Multi-format document ingestion (PDF, DOCX, PPTX, TXT, Markdown, CSV) with OCR fallback for scanned pages
+- 🔍 Hybrid retrieval — semantic vector search + BM25 keyword search, fused with configurable weights
+- 🎯 Optional cross-encoder reranking on top of hybrid candidates
+- 💬 Conversational RAG with automatic query rewriting for follow-up questions
+- 📌 Citation traceability — each citation links back to the retrieved document, page, and chunk
+- 🛡️ Refuses when the answer is not in the documents, shows a HIGH/MEDIUM/LOW grounding confidence score, and warns when a number in the answer is missing from the retrieved text
+- 🐛 Retrieval debugger showing vector/BM25/reranker scores behind any answer
+- 🧪 Evaluation engine computing real retrieval recall, context precision, faithfulness, citation accuracy, and unanswerable-question detection
+- 📊 A/B experiment comparison (e.g. hybrid+reranker vs. vector-only baseline)
+- 🔐 JWT authentication with per-user knowledge-base isolation
+- ⚡ Rate limiting and multi-layer caching (embeddings, retrieval, FAQ answers)
+- 🧩 Pluggable AI providers — Anthropic, OpenAI, or Gemini for LLM and embeddings, switchable via env vars
+- 🌙 Responsive dark/light UI with skeleton loaders and toast notifications
 
-React
-TypeScript
-Vite
-Tailwind CSS
-React Router
-Axios
+## ✨ Features
 
-Backend
+### 🤖 Grounded Question Answering
+- Retrieval-grounded answers with inline `[n]` citation markers
+- Click-through source viewer showing the exact retrieved page and passage
+- Explicit refusal ("insufficient information") instead of fabricated answers
+- Conversational follow-ups with automatic query rewriting from chat history
+- Optional agentic mode that plans and runs multiple sub-searches for comparison-style questions
 
-Python
-FastAPI
-SQLAlchemy (SQLite / PostgreSQL)
-ChromaDB (vector store)
-rank-bm25 (keyword search)
-PyMuPDF, python-docx, python-pptx, pandas (document processing)
-pytesseract (OCR)
+### 📚 Knowledge Base Management
+- Multiple isolated knowledge bases per user
+- Drag-and-drop upload with live per-stage processing status (UPLOADING → OCR → CHUNKING → EMBEDDING → INDEXING → COMPLETED)
+- Structure-aware chunking (page/section/heading-preserving, configurable size and overlap)
 
-AI & External Services
+### 🔎 Search & Retrieval
+- Raw hybrid search view showing vector, BM25, and combined scores per chunk
+- Metadata filtering by document or file type
+- Document comparison — structured CHANGED / ADDED / REMOVED / UNCHANGED analysis across two or more documents
 
-Gemini API (LLM + embeddings)
-Anthropic API (alternative LLM provider)
-OpenAI API (alternative LLM/embedding provider)
-sentence-transformers (local embedding option)
+### 📝 Content Tools
+- Hierarchical map-reduce summarization for long documents (never blindly stuffs a whole document into the LLM)
+- Multiple summary modes (executive summary, TL;DR, key points, explain simply)
+- Quiz/question generation at easy/medium/hard difficulty, each grounded to a source citation
 
-Infrastructure
+### 🧪 Developer / Evaluation Tools
+- Retrieval debugger: full query → candidates → reranking → final context → answer trace
+- Evaluation dataset builder with answerable/unanswerable ground-truth questions
+- Metrics computed from live pipeline runs: retrieval recall, context precision, answer faithfulness, citation accuracy, answer relevance, unanswerable detection
+- Experiment history and baseline (vector-only, no reranker) comparison runs
 
-Docker / Docker Compose
-GitHub Actions (tests and build)
-📈 Project Statistics
-Category	Details
-Architecture	Full-stack, modular RAG pipeline
-Frontend	React + TypeScript
-Backend	Python + FastAPI
-Database	SQLite (dev) / PostgreSQL-ready
-Vector Store	ChromaDB
-Authentication	JWT
-AI Integration	Gemini / Anthropic / OpenAI (pluggable)
-Retrieval	Hybrid vector + BM25 with optional reranking
-UI	Tailwind CSS, dark/light mode
-📊 Evaluation
+### 🔐 Security
+- JWT authentication, per-user knowledge-base isolation enforced at the query level
+- Documents treated as untrusted data — prompt-injection defenses with an adversarial test suite
+- File type/size validation, rate limiting on every LLM-backed endpoint, no client-exposed API keys
+
+## 🏗️ System Architecture
+
+```mermaid
+flowchart TD
+    UI["React + TypeScript UI"]
+    API["FastAPI Backend"]
+    Ingestion["Ingestion<br/>(OCR / chunking)"]
+    Embeddings["Embeddings<br/>(Gemini / local)"]
+    Retrieval["Hybrid Retrieval<br/>(Vector + BM25)"]
+    Reranker["Reranker<br/>(Cross-encoder)"]
+    LLM["LLM Provider<br/>(Gemini / Anthropic / OpenAI)"]
+    DB[("SQLite / PostgreSQL")]
+    Vector[("ChromaDB")]
+    BM25["BM25<br/>(in-process)"]
+
+    UI -- "REST APIs (JWT)" --> API
+    API --> Ingestion
+    API --> Embeddings
+    API --> Retrieval
+    API --> Reranker
+    API --> LLM
+
+    Ingestion --> DB
+    Embeddings --> Vector
+    Retrieval --> Vector
+    Retrieval --> BM25
+```
+
+
+## 🛠️ Tech Stack
+
+**Frontend**
+- React
+- TypeScript
+- Vite
+- Tailwind CSS
+- React Router
+- Axios
+
+**Backend**
+- Python
+- FastAPI
+- SQLAlchemy (SQLite / PostgreSQL)
+- ChromaDB (vector store)
+- rank-bm25 (keyword search)
+- PyMuPDF, python-docx, python-pptx, pandas (document processing)
+- pytesseract (OCR)
+
+**AI & External Services**
+- Gemini API (LLM + embeddings)
+- Anthropic API (alternative LLM provider)
+- OpenAI API (alternative LLM/embedding provider)
+- sentence-transformers (local embedding option)
+
+**Infrastructure**
+- Docker / Docker Compose
+- GitHub Actions (tests and build)
+
+## 📈 Project Statistics
+
+| Category | Details |
+|---|---|
+| Architecture | Full-stack, modular RAG pipeline |
+| Frontend | React + TypeScript |
+| Backend | Python + FastAPI |
+| Database | SQLite (dev) / PostgreSQL-ready |
+| Vector Store | ChromaDB |
+| Authentication | JWT |
+| AI Integration | Gemini / Anthropic / OpenAI (pluggable) |
+| Retrieval | Hybrid vector + BM25 with optional reranking |
+| UI | Tailwind CSS, dark/light mode |
+
+## 📊 Evaluation
 
 Tested on 34 questions about one 21-page scanned PDF: 26 answerable and 8 whose answer is not in the document. The reranker was off in both runs.
 
-Metric	Hybrid (vector + BM25)	Vector only
-Correct page cited	25 of 26	26 of 26
-Answer faithfulness (LLM-judged)	100%	96%
-Unanswerable questions refused	8 of 8	8 of 8
-Average response time (local)	1.3 s	1.0 s
+| Metric | Hybrid (vector + BM25) | Vector only |
+|---|---|---|
+| Correct page cited | 25 of 26 | 26 of 26 |
+| Answer faithfulness (LLM-judged) | 100% | 96% |
+| Unanswerable questions refused | 8 of 8 | 8 of 8 |
+| Average response time (local) | 1.3 s | 1.0 s |
 
 The two setups performed about the same: a one-question difference on a set this small is not meaningful. Comparing them properly needs more documents and harder questions. Faithfulness is scored by the same LLM that writes the answers, so treat it as a rough signal.
 
-🔧 Problems I Fixed
-Outdated answers from cache: after a document was replaced, the app kept returning the old answer. The cache key now includes the current documents and search settings, and evaluation runs skip the cache.
-Citations opening the wrong source: the UI matched citation numbers by list position. Each citation now keeps its original excerpt number, and grouped markers like [2, 3] work too.
-Large PDFs failing to process: embedding requests went over the API's per-minute limit. Batches are now spaced out to stay under it.
-Wrong numbers marked HIGH confidence: the score only looked at retrieval strength. Answers with a number that is not in the retrieved text are now marked LOW with a warning.
-⚠️ Known Limitations
-OCR struggles with mathematical formulas in scanned PDFs.
-The grounding score does not verify that an answer is correct. The number check cannot catch wrong wording, and it can flag a correct calculation.
-The BM25 index is rebuilt for every new query, which will be slow for very large knowledge bases.
-📂 Project Structure
+## 🔧 Problems I Fixed
+
+- **Outdated answers from cache:** after a document was replaced, the app kept returning the old answer. The cache key now includes the current documents and search settings, and evaluation runs skip the cache.
+- **Citations opening the wrong source:** the UI matched citation numbers by list position. Each citation now keeps its original excerpt number, and grouped markers like `[2, 3]` work too.
+- **Large PDFs failing to process:** embedding requests went over the API's per-minute limit. Batches are now spaced out to stay under it.
+- **Wrong numbers marked HIGH confidence:** the score only looked at retrieval strength. Answers with a number that is not in the retrieved text are now marked LOW with a warning.
+
+## ⚠️ Known Limitations
+
+- OCR struggles with mathematical formulas in scanned PDFs.
+- The grounding score does not verify that an answer is correct. The number check cannot catch wrong wording, and it can flag a correct calculation.
+- The BM25 index is rebuilt for every new query, which will be slow for very large knowledge bases.
+
+## 📂 Project Structure
+
+```
 docurag
 │
 ├── backend
@@ -175,16 +210,22 @@ docurag
 │
 ├── docker-compose.yml
 └── README.md
-🚀 Getting Started
-1️⃣ Clone Repository
-bash
+```
+
+
+## 🚀 Getting Started
+
+### 1️⃣ Clone Repository
+```bash
 git clone https://github.com/prigya-goyal/docurag.git
 cd docurag
-2️⃣ Backend Setup
+```
 
-Scanned PDFs need Tesseract OCR. On Windows: winget install UB-Mannheim.TesseractOCR. The Docker image already includes it.
+### 2️⃣ Backend Setup
 
-bash
+Scanned PDFs need [Tesseract OCR](https://github.com/tesseract-ocr/tesseract). On Windows: `winget install UB-Mannheim.TesseractOCR`. The Docker image already includes it.
+
+```bash
 cd backend
 cp .env.example .env
 
@@ -198,35 +239,41 @@ python -m venv .venv
 .venv\Scripts\Activate.ps1   # Windows, or: source .venv/bin/activate on Mac/Linux
 pip install -r requirements.txt
 uvicorn app.main:app --reload
-
+```
 Backend runs on:
 
 http://localhost:8000
 
-3️⃣ Frontend Setup
-bash
+
+### 3️⃣ Frontend Setup
+```bash
 cd frontend
 cp .env.example .env
 npm install
 npm run dev
-
+```
 Frontend runs on:
 
 http://localhost:5173
 
-4️⃣ Docker (alternative)
-bash
+
+### 4️⃣ Docker (alternative)
+```bash
 docker compose up --build
-5️⃣ Run the tests
-bash
+```
+
+### 5️⃣ Run the tests
+```bash
 cd backend
 pip install pytest
 python -m pytest tests -q
-🔑 Environment Variables
+```
 
-Create a .env file inside the backend directory. Use a long random SECRET_KEY for any public deployment.
+## 🔑 Environment Variables
 
-env
+Create a `.env` file inside the `backend` directory. Use a long random `SECRET_KEY` for any public deployment.
+
+```env
 SECRET_KEY=
 DATABASE_URL=sqlite:///./docurag.db
 
@@ -238,55 +285,66 @@ EMBEDDING_PROVIDER=gemini
 GEMINI_EMBEDDING_MODEL=gemini-embedding-001
 
 RERANKER_ENABLED=false
+```
 
-Set RERANKER_ENABLED=true to turn on reranking. It downloads a model on first use and needs more memory.
+Set `RERANKER_ENABLED=true` to turn on reranking. It downloads a model on first use and needs more memory.
 
-✅ Implemented Features
-✔ JWT Authentication
-✔ Knowledge base management (create, rename, delete)
-✔ Multi-format document upload with async processing
-✔ OCR fallback for scanned PDFs
-✔ Structure-aware chunking
-✔ Hybrid retrieval (vector + BM25)
-✔ Optional cross-encoder reranking
-✔ Conversational RAG with query rewriting
-✔ Citation-grounded answers with source viewer
-✔ Not-found detection and grounding confidence score
-✔ Document comparison
-✔ Hierarchical summarization
-✔ Quiz question generation
-✔ Retrieval debugger
-✔ RAG evaluation engine
-✔ Experiment A/B comparison
-✔ Rate limiting & multi-layer caching
-✔ Dark/light theme
-✔ Docker support
-💡 Engineering Highlights
-Modular, provider-agnostic AI architecture (LLM, embeddings, reranker all swappable)
-Clean separation of ingestion, retrieval, reranking, generation, and evaluation
-Prompt-injection resistant design with an adversarial test suite
-Evaluation metrics computed from live pipeline runs
-Automated tests and frontend build on every push with GitHub Actions
-Per-user data isolation enforced at the query level
-RESTful API design with FastAPI + Pydantic validation
-🚀 Future Enhancements
-Knowledge graph-based retrieval
-Multimodal RAG (charts, tables, images inside PDFs)
-Persistent disk / managed Postgres for production durability
-Celery + Redis for distributed background processing
-🤝 Contributing
+
+## ✅ Implemented Features
+
+- ✔ JWT Authentication
+- ✔ Knowledge base management (create, rename, delete)
+- ✔ Multi-format document upload with async processing
+- ✔ OCR fallback for scanned PDFs
+- ✔ Structure-aware chunking
+- ✔ Hybrid retrieval (vector + BM25)
+- ✔ Optional cross-encoder reranking
+- ✔ Conversational RAG with query rewriting
+- ✔ Citation-grounded answers with source viewer
+- ✔ Not-found detection and grounding confidence score
+- ✔ Document comparison
+- ✔ Hierarchical summarization
+- ✔ Quiz question generation
+- ✔ Retrieval debugger
+- ✔ RAG evaluation engine
+- ✔ Experiment A/B comparison
+- ✔ Rate limiting & multi-layer caching
+- ✔ Dark/light theme
+- ✔ Docker support
+
+## 💡 Engineering Highlights
+
+- Modular, provider-agnostic AI architecture (LLM, embeddings, reranker all swappable)
+- Clean separation of ingestion, retrieval, reranking, generation, and evaluation
+- Prompt-injection resistant design with an adversarial test suite
+- Evaluation metrics computed from live pipeline runs
+- Automated tests and frontend build on every push with GitHub Actions
+- Per-user data isolation enforced at the query level
+- RESTful API design with FastAPI + Pydantic validation
+
+## 🚀 Future Enhancements
+
+- Knowledge graph-based retrieval
+- Multimodal RAG (charts, tables, images inside PDFs)
+- Persistent disk / managed Postgres for production durability
+- Celery + Redis for distributed background processing
+
+## 🤝 Contributing
 
 Contributions are welcome!
 
-Fork the repository
-Create your feature branch: git checkout -b feature-name
-Commit your changes: git commit -m "Add new feature"
-Push to GitHub: git push origin feature-name
-Open a Pull Request
-📜 License
+1. Fork the repository
+2. Create your feature branch: `git checkout -b feature-name`
+3. Commit your changes: `git commit -m "Add new feature"`
+4. Push to GitHub: `git push origin feature-name`
+5. Open a Pull Request
+
+## 📜 License
 
 This project is licensed under the MIT License.
 
-👩‍💻 Author
+## 👩‍💻 Author
 
-Prigya Goyal B.Tech Computer Engineering Student
+**Prigya Goyal**
+B.Tech Computer Engineering Student
+
