@@ -90,6 +90,7 @@ class ChatRequest(BaseModel):
 
 
 class Citation(BaseModel):
+    index: int | None = None
     document_id: str
     filename: str
     page_number: int

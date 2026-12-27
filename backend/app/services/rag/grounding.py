@@ -17,6 +17,30 @@ import re
 NOT_FOUND_PHRASE = "I couldn't find sufficient information about this in the uploaded documents."
 
 
+# Matches [1] as well as grouped markers like [2, 3]
+CITATION_PATTERN = re.compile(r"\[(\d+(?:\s*,\s*\d+)*)\]")
+
+
+def _cited_numbers(answer: str) -> list[int]:
+    """Every excerpt number cited in the answer, in order, repeats included."""
+    return [int(n) for group in CITATION_PATTERN.findall(answer) for n in group.split(",")]
+
+
+def _build_citation(index: int, chunk: dict) -> dict:
+    meta = chunk["metadata"]
+    score = chunk.get("reranker_score")
+    return {
+        "index": index,  # the excerpt number the model used in its answer
+        "document_id": meta.get("document_id"),
+        "filename": meta.get("filename", ""),
+        "page_number": meta.get("page_number", 0),
+        "section": meta.get("section", ""),
+        "chunk_id": chunk["chunk_id"],
+        "snippet": chunk["text"][:280],
+        "relevance_score": score if score is not None else chunk.get("hybrid_score", 0),
+    }
+
+
 def compute_grounding(chunks: list[dict], answer: str) -> tuple[str, float, str]:
     """Returns (label, score, reason)."""
     if NOT_FOUND_PHRASE.lower() in answer.lower():
@@ -31,7 +55,7 @@ def compute_grounding(chunks: list[dict], answer: str) -> tuple[str, float, str]
     normalized_top = top_score if 0 <= top_score <= 1 else 1 / (1 + pow(2.718281828, -top_score))
 
     distinct_sources = len({c["metadata"]["document_id"] for c in chunks})
-    citation_count = len(re.findall(r"\[\d+\]", answer))
+    citation_count = len(_cited_numbers(answer))
 
     score = 0.55 * normalized_top + 0.25 * min(distinct_sources / 2, 1.0) + 0.20 * min(citation_count / 2, 1.0)
     score = round(min(score, 1.0), 3)
@@ -53,41 +77,16 @@ def compute_grounding(chunks: list[dict], answer: str) -> tuple[str, float, str]
 def extract_citations(chunks: list[dict], answer: str) -> list[dict]:
     """Builds citation objects from the chunks actually used in context.
 
-    Every citation traces back to a real retrieved chunk_id/page_number —
-    never invented — satisfying the "citations must come from actual
-    retrieved chunks" requirement.
+    Each citation keeps its original excerpt number in `index`, so the UI can
+    match [4] in the answer to excerpt 4 even when 2 and 3 were not cited.
     """
-    cited_indices = {int(n) for n in re.findall(r"\[(\d+)\]", answer)}
-    citations = []
-    for i, c in enumerate(chunks, start=1):
-        if cited_indices and i not in cited_indices:
-            continue
-        meta = c["metadata"]
-        citations.append(
-            {
-                "document_id": meta.get("document_id"),
-                "filename": meta.get("filename", ""),
-                "page_number": meta.get("page_number", 0),
-                "section": meta.get("section", ""),
-                "chunk_id": c["chunk_id"],
-                "snippet": c["text"][:280],
-                "relevance_score": c.get("reranker_score") if c.get("reranker_score") is not None else c.get("hybrid_score", 0),
-            }
-        )
-    # If the model didn't emit bracket citations, fall back to top chunks so the
-    # UI still shows real supporting sources rather than nothing at all.
-    if not citations:
-        for c in chunks[:3]:
-            meta = c["metadata"]
-            citations.append(
-                {
-                    "document_id": meta.get("document_id"),
-                    "filename": meta.get("filename", ""),
-                    "page_number": meta.get("page_number", 0),
-                    "section": meta.get("section", ""),
-                    "chunk_id": c["chunk_id"],
-                    "snippet": c["text"][:280],
-                    "relevance_score": c.get("reranker_score") if c.get("reranker_score") is not None else c.get("hybrid_score", 0),
-                }
-            )
-    return citations
+    # A refusal has no supporting sources, so don't show any.
+    if NOT_FOUND_PHRASE.lower() in answer.lower():
+        return []
+
+    cited = set(_cited_numbers(answer))
+    citations = [_build_citation(i, c) for i, c in enumerate(chunks, start=1) if i in cited]
+
+    # If the model didn't emit usable citations, fall back to the top chunks so
+    # the UI still shows real supporting sources rather than nothing at all.
+    return citations or [_build_citation(i, c) for i, c in enumerate(chunks[:3], start=1)]

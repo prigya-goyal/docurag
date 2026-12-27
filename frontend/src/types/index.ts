@@ -41,6 +41,8 @@ export interface DocumentItem {
 }
 
 export interface Citation {
+
+  index?: number | null;
   document_id: string;
   filename: string;
   page_number: number;
