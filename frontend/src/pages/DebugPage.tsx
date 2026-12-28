@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Bug, Loader2, Search } from "lucide-react";
 import { kbApi, debugApi } from "../api/endpoints";
 import type { KnowledgeBase } from "../types";
+import AnswerWithCitations from "../components/AnswerWithCitations";
 import GroundingBadge from "../components/GroundingBadge";
 
 export default function DebugPage() {
@@ -73,7 +74,9 @@ export default function DebugPage() {
             <p className="text-xs text-ink-400 mb-1">Rewritten query</p>
             <p className="font-mono text-sm mb-4">{result.rewritten_query}</p>
             <p className="text-xs text-ink-400 mb-1">Answer</p>
-            <p className="text-sm leading-relaxed mb-3">{result.answer}</p>
+            <div className="text-sm mb-3">
+              <AnswerWithCitations text={result.answer} citations={[]} onCitationClick={() => {}} />
+            </div>
             <div className="flex items-center gap-3">
               <GroundingBadge label={result.grounding_label} score={result.grounding_score} />
               <span className="text-xs font-mono text-ink-400">

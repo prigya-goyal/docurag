@@ -30,6 +30,14 @@ Press **Try the demo** on the login page: no sign-up, and two sample documents a
 
 ![Refusal](docs/refusal.png)
 
+**Compare two documents point by point**
+
+![Comparison](docs/compare.png)
+
+**Retrieval debugger: the scores behind an answer to "How long is the waiting period for knee surgery?"**
+
+![Retrieval debugger](docs/debugger.png)
+
 **Upload documents and follow their status**
 
 ![Documents](docs/documents.png)
