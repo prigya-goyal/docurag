@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { Send, Loader2, ThumbsUp, ThumbsDown, Plus, Trash2, Sparkles } from "lucide-react";
 import toast from "react-hot-toast";
 import { chatApi, feedbackApi } from "../api/endpoints";
-import type { ChatResponse, Citation, Conversation, Message } from "../types";
+import type { AgentStep, ChatResponse, Citation, Conversation, Message } from "../types";
 import GroundingBadge from "./GroundingBadge";
+import AgentSteps from "./AgentSteps";
 import AnswerWithCitations from "./AnswerWithCitations";
 import SourceViewerModal from "./SourceViewerModal";
 import { extractErrorMessage } from "../api/client";
@@ -17,6 +18,7 @@ interface DisplayMessage {
   grounding_score?: number;
   grounding_reason?: string;
   latency_ms?: Record<string, number>;
+  agent_steps?: AgentStep[];
   feedback?: string;
 }
 
@@ -99,6 +101,7 @@ export default function ChatTab({ kbId }: { kbId: string }) {
           grounding_score: data.grounding_score,
           grounding_reason: data.grounding_reason,
           latency_ms: data.latency_ms,
+          agent_steps: data.agent_steps,
         },
       ]);
       loadConversations();
@@ -174,6 +177,7 @@ export default function ChatTab({ kbId }: { kbId: string }) {
                 </div>
               ) : (
                 <div className="max-w-[85%]">
+                  {!!m.agent_steps?.length && <AgentSteps steps={m.agent_steps} />}
                   <div className="bg-white dark:bg-ink-900 border border-ink-200 dark:border-ink-800 rounded-2xl rounded-bl-sm px-4 py-3 text-sm">
                     <AnswerWithCitations
                       text={m.content}
@@ -229,16 +233,16 @@ export default function ChatTab({ kbId }: { kbId: string }) {
 
           {sending && (
             <div className="flex items-center gap-2 text-ink-400 text-sm">
-              <Loader2 size={14} className="animate-spin" /> Retrieving evidence and generating an answer…
+              <Loader2 size={14} className="animate-spin" /> {agentic ? "The agent is working through your question…" : "Retrieving evidence and generating an answer…"}
             </div>
           )}
           <div ref={bottomRef} />
         </div>
 
         <form onSubmit={handleSend} className="border-t border-ink-200 dark:border-ink-800 p-3 flex items-end gap-2">
-          <label className="flex items-center gap-1.5 text-xs text-ink-400 mb-2.5 shrink-0 cursor-pointer" title="Agentic mode plans and runs multiple searches for complex/comparison questions">
+          <label className="flex items-center gap-1.5 text-xs text-ink-400 mb-2.5 shrink-0 cursor-pointer" title="The agent decides itself when to search, read a whole document or calculate">
             <input type="checkbox" checked={agentic} onChange={(e) => setAgentic(e.target.checked)} className="accent-amber-500" />
-            Agentic
+            Agent
           </label>
           <textarea
             value={input}

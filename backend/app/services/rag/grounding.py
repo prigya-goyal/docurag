@@ -42,10 +42,11 @@ def _build_citation(index: int, chunk: dict) -> dict:
     }
 
 
-NUMBER_PATTERN = re.compile(r"\d+(?:,\d{3})*(?:\.\d+)?")
+# Thousands separators in both styles: 1,250,000 and 12,50,000
+NUMBER_PATTERN = re.compile(r"\d+(?:(?:,\d{2,3})*,\d{3})?(?:\.\d+)?")
 
 
-def _numbers(text: str) -> set[str]:
+def find_numbers(text: str) -> set[str]:
     return {n.replace(",", "") for n in NUMBER_PATTERN.findall(text)}
 
 
@@ -55,8 +56,8 @@ def unsupported_numbers(chunks: list[dict], answer: str, question: str = "") -> 
     treat it as "please check", not proof of a mistake."""
     text = CITATION_PATTERN.sub("", answer)
     text = re.sub(r"(?m)^\s*\d+[.)]\s", "", text)  # list numbering: "1. ..."
-    allowed = _numbers(question + " " + " ".join(c["text"] for c in chunks))
-    return sorted(_numbers(text) - allowed)
+    allowed = find_numbers(question + " " + " ".join(c["text"] for c in chunks))
+    return sorted(find_numbers(text) - allowed)
 
 
 def compute_grounding(chunks: list[dict], answer: str, question: str = "") -> tuple[str, float, str]:

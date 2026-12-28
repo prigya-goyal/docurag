@@ -112,6 +112,12 @@ class RetrievedCandidateDebug(BaseModel):
     used_in_context: bool
 
 
+class AgentStep(BaseModel):
+    tool: str
+    input: str
+    result: str
+
+
 class ChatResponse(BaseModel):
     conversation_id: str
     message_id: str
@@ -125,6 +131,7 @@ class ChatResponse(BaseModel):
     retrieved_chunks: int
     retrieval_debug: list[RetrievedCandidateDebug]
     latency_ms: dict
+    agent_steps: list[AgentStep] = []
 
 
 class ConversationOut(BaseModel):

@@ -37,6 +37,7 @@ The project follows a modular, provider-agnostic architecture — every AI compo
 - 📄 Multi-format document ingestion (PDF, DOCX, PPTX, TXT, Markdown, CSV) with OCR fallback for scanned pages
 - 🔍 Hybrid retrieval — semantic vector search + BM25 keyword search, fused with configurable weights
 - 🎯 Optional cross-encoder reranking on top of hybrid candidates
+- 🤖 Agent that chooses its own tools: search, read a whole document, or calculate
 - 💬 Conversational RAG with automatic query rewriting for follow-up questions
 - 📌 Citation traceability — each citation links back to the retrieved document, page, and chunk
 - 🛡️ Refuses when the answer is not in the documents, shows a HIGH/MEDIUM/LOW grounding confidence score, and warns when a number in the answer is missing from the retrieved text
@@ -55,7 +56,26 @@ The project follows a modular, provider-agnostic architecture — every AI compo
 - Click-through source viewer showing the exact retrieved page and passage
 - Explicit refusal ("insufficient information") instead of fabricated answers
 - Conversational follow-ups with automatic query rewriting from chat history
-- Optional agentic mode that plans and runs multiple sub-searches for comparison-style questions
+- Optional agent mode for questions that need more than one step
+
+### 🧭 Agent Mode
+
+Turn on **Agent** next to the message box. Instead of one fixed search, the LLM picks the next action, looks at the result and decides again, for up to 6 steps. The steps are shown above the answer.
+
+| Tool | What it does |
+|---|---|
+| `search` | Finds passages in all documents or in one chosen document |
+| `read_document` | Goes through a whole document, for summaries. Long documents are sampled evenly from start to end |
+| `calculate` | Does the arithmetic in Python instead of letting the LLM guess |
+
+What keeps it in check:
+- The tools only read, and only the documents of the open knowledge base
+- `calculate` accepts plain arithmetic only, and rejects numbers that are not in the documents or the conversation
+- It cannot skip the documents: if it tries to answer without searching, the app searches first
+- It stops after 6 steps or when it repeats itself
+- The last messages of the chat are passed along, so follow-up questions work
+
+To try it, upload the two fictional policies in [`docs/samples`](docs/samples) and ask: *"What does the Silver plan cost a family per year with tax, and how much more is Gold?"*
 
 ### 📚 Knowledge Base Management
 - Multiple isolated knowledge bases per user
@@ -173,13 +193,15 @@ The two setups performed about the same: a one-question difference on a set this
 - **Outdated answers from cache:** after a document was replaced, the app kept returning the old answer. The cache key now includes the current documents and search settings, and evaluation runs skip the cache.
 - **Citations opening the wrong source:** the UI matched citation numbers by list position. Each citation now keeps its original excerpt number, and grouped markers like `[2, 3]` work too.
 - **Large PDFs failing to process:** embedding requests went over the API's per-minute limit. Batches are now spaced out to stay under it.
+- **One of two files uploaded together failing:** right after a restart, both uploads tried to create the vector database at the same moment. Creating it now happens behind a lock.
 - **Wrong numbers marked HIGH confidence:** the score only looked at retrieval strength. Answers with a number that is not in the retrieved text are now marked LOW with a warning.
 
 ## ⚠️ Known Limitations
 
 - OCR struggles with mathematical formulas in scanned PDFs.
-- The grounding score does not verify that an answer is correct. The number check cannot catch wrong wording, and it can flag a correct calculation.
+- The grounding score does not verify that an answer is correct. The number check cannot catch wrong wording, and it can flag a correct calculation when agent mode is off.
 - The BM25 index is rebuilt for every new query, which will be slow for very large knowledge bases.
+- Agent mode is slower and makes more LLM calls than a normal question. The evaluation above does not cover it.
 
 ## 📂 Project Structure
 
@@ -198,7 +220,7 @@ docurag
 │   │       ├── vectorstore    # ChromaDB wrapper
 │   │       ├── retrieval      # BM25, hybrid fusion, reranking, query rewriting
 │   │       ├── llm            # pluggable LLM providers
-│   │       ├── rag            # prompts, grounding, pipeline, agentic mode
+│   │       ├── rag            # prompts, grounding, pipeline, agent and its tools
 │   │       ├── processing     # background document pipeline
 │   │       └── eval           # evaluation engine
 │   ├── scripts            # evaluation question set
@@ -306,6 +328,7 @@ Set `RERANKER_ENABLED=true` to turn on reranking. It downloads a model on first 
 - ✔ Hybrid retrieval (vector + BM25)
 - ✔ Optional cross-encoder reranking
 - ✔ Conversational RAG with query rewriting
+- ✔ Tool-using agent (search, read, calculate)
 - ✔ Citation-grounded answers with source viewer
 - ✔ Not-found detection and grounding confidence score
 - ✔ Document comparison
@@ -352,5 +375,5 @@ This project is licensed under the MIT License.
 ## 👩‍💻 Author
 
 **Prigya Goyal**
-B.Tech Computer Engineering Student
+B.E. Computer Engineering Student
 

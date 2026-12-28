@@ -7,6 +7,7 @@ by implementing the same four methods.
 from __future__ import annotations
 
 from functools import lru_cache
+from threading import Lock
 
 import chromadb
 
@@ -74,6 +75,15 @@ class VectorStore:
 
 
 @lru_cache
+def _open_vector_store() -> VectorStore:
+    return VectorStore(get_settings().VECTOR_DB_DIR)
+
+
+_open_lock = Lock()
+
+
 def get_vector_store() -> VectorStore:
-    settings = get_settings()
-    return VectorStore(settings.VECTOR_DB_DIR)
+    # Two files uploaded together are processed in two threads. Without the lock both
+    # create the database at the same moment and one upload fails.
+    with _open_lock:
+        return _open_vector_store()

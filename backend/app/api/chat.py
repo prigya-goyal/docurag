@@ -40,8 +40,8 @@ def chat(request: Request, payload: ChatRequest, db: Session = Depends(get_db), 
     db.commit()
 
     if payload.agentic:
-        result = agentic_answer(db, payload.message, kb.id, payload.document_ids)
-        timings = {"retrieval_ms": 0, "rerank_ms": 0, "generation_ms": 0, "total_ms": 0}
+        result = agentic_answer(db, payload.message, kb.id, history, payload.document_ids)
+        timings = result["timings"]
         debug_trace = []
     else:
         result = answer_question(db, payload.message, kb.id, history, payload.document_ids)
@@ -84,6 +84,7 @@ def chat(request: Request, payload: ChatRequest, db: Session = Depends(get_db), 
         retrieved_chunks=result["retrieved_chunks"],
         retrieval_debug=debug_trace,
         latency_ms=timings,
+        agent_steps=result.get("agent_steps", []),
     )
 
 

@@ -10,8 +10,8 @@ class OpenAILLMProvider(LLMProvider):
         self.client = OpenAI(api_key=api_key)
         self.model = model
 
-        def generate(self, system: str, user: str, max_tokens: int = 1024) -> str:
-            response = self.client.chat.completions.create(
+    def generate(self, system: str, user: str, max_tokens: int = 1024) -> str:
+        response = self.client.chat.completions.create(
             model=self.model,
             max_tokens=max_tokens,
             messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],

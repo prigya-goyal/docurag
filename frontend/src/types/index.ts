@@ -63,6 +63,12 @@ export interface RetrievedCandidateDebug {
   used_in_context: boolean;
 }
 
+export interface AgentStep {
+  tool: string;
+  input: string;
+  result: string;
+}
+
 export interface ChatResponse {
   conversation_id: string;
   message_id: string;
@@ -76,6 +82,7 @@ export interface ChatResponse {
   retrieved_chunks: number;
   retrieval_debug: RetrievedCandidateDebug[];
   latency_ms: Record<string, number>;
+  agent_steps: AgentStep[];
 }
 
 export interface Message {
