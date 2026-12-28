@@ -10,7 +10,7 @@ const TOOLS: Record<string, { label: string; Icon: typeof Search }> = {
 /** Shows which tools the agent used for an answer, in order. */
 export default function AgentSteps({ steps }: { steps: AgentStep[] }) {
   return (
-    <details className="mb-2 px-1 text-xs text-ink-500" open>
+    <details className="mb-2 px-1 text-xs text-ink-500 dark:text-ink-300" open>
       <summary className="cursor-pointer">
         Agent took {steps.length} step{steps.length === 1 ? "" : "s"}
       </summary>

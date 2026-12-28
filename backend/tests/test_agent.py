@@ -79,6 +79,14 @@ def test_searches_calculates_and_cites(ask):
     assert result["usage"]["input_tokens"] == 40  # all four LLM calls are counted
 
 
+def test_numbers_inside_one_long_calculation_are_supported_too(ask):
+    result = ask("Premiums with tax, and the difference?", {"tool": "search", "query": "family premium tax"},
+                 {"tool": "calculate", "expression": "(21500 * 1.18) - (32000 * 1.18)"}, FINISH,
+                 "Silver is Rs 25,370 [1] and Gold is Rs 37,760 [2], so Gold is Rs 12,390 more.")
+    assert result["agent_steps"][1]["result"] == "-12390"
+    assert result["grounding_label"] != "LOW"
+
+
 def test_made_up_number_is_rejected_and_the_agent_can_recover(ask):
     result = ask("Silver premium with tax?", {"tool": "calculate", "expression": "19999 * 1"}, SEARCH, FINISH, "Rs 21,500 [1]")
     assert result["agent_steps"][0]["result"].startswith("Error: 19999 not found")
@@ -140,7 +148,7 @@ def test_remembers_the_conversation(ask):
     ("(8000 - 8000 * 50 / 100) - 1000", "3000"), ("10,00,000 / 12", "83333.33"), ("-5 + 5.5", "0.5"), ("1 / 8", "0.125"),
 ])
 def test_calculator(expression, expected):
-    assert calculate(expression, expression) == expected
+    assert calculate(expression, expression)[0] == expected
 
 
 @pytest.mark.parametrize("expression", ["21500 * 1.18", "21500 * 0.18", "21500 * 18%", "21500 * 0.82"])

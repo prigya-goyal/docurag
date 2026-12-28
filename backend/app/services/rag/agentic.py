@@ -117,7 +117,8 @@ class _Agent:
         if tool == "calculate":
             expression = str(action.get("expression") or "")
             known = " ".join([self.question, self.memory, *self.calculations, *(c["text"] for c in self.evidence)])
-            result = calculate(expression, known)
+            result, parts = calculate(expression, known)
+            self.calculations += parts
             self.calculations.append(f"{expression} = {result}")
             return expression, result
         raise ToolError(f"There is no tool called {tool!r}.")

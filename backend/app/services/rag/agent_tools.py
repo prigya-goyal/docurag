@@ -35,15 +35,23 @@ class ToolError(Exception):
     """The message is shown to the LLM, so it can correct itself in the next step."""
 
 
-def _calculate(node: ast.AST) -> float:
+def _format(value: float) -> str:
+    value = round(value, 2) if abs(value) >= 1 else round(value, 4)
+    return str(int(value)) if value == int(value) else str(value)
+
+
+def _calculate(node: ast.AST, parts: list[str]) -> float:
+    """Returns the value and adds every smaller calculation inside it to parts."""
     if isinstance(node, ast.Expression):
-        return _calculate(node.body)
+        return _calculate(node.body, parts)
     if isinstance(node, ast.Constant) and type(node.value) in (int, float):
         return node.value
     if isinstance(node, ast.BinOp) and type(node.op) in OPERATORS:
-        return OPERATORS[type(node.op)](_calculate(node.left), _calculate(node.right))
+        value = OPERATORS[type(node.op)](_calculate(node.left, parts), _calculate(node.right, parts))
+        parts.append(f"{ast.unparse(node)} = {_format(value)}")
+        return value
     if isinstance(node, ast.UnaryOp) and type(node.op) in OPERATORS:
-        return OPERATORS[type(node.op)](_calculate(node.operand))
+        return OPERATORS[type(node.op)](_calculate(node.operand, parts))
     raise ToolError("Only numbers, + - * / and brackets are allowed.")
 
 
@@ -55,8 +63,12 @@ def _is_known(number: str, known: set[str]) -> bool:
     return any(f"{percent * 100:.6g}" in known for percent in (value, value - 1, 1 - value) if 0 < percent < 1)
 
 
-def calculate(expression: str, known_text: str) -> str:
+def calculate(expression: str, known_text: str) -> tuple[str, list[str]]:
     """Works out plain arithmetic, without eval().
+
+    Returns the result and the smaller calculations inside the expression. For
+    (21500 * 1.18) - 100 that is "25270" and ["21500 * 1.18 = 25370"], so the answer
+    can state the 25370 too without the LLM working it out in its head.
 
     Every number must appear in known_text (excerpts, question, earlier results),
     so the LLM cannot calculate with a number it made up.
@@ -74,15 +86,15 @@ def calculate(expression: str, known_text: str) -> str:
 
     cleaned = re.sub(r"(?<=\d),(?=\d)", "", expression)
     cleaned = re.sub(r"(\d+(?:\.\d+)?)\s*%", r"(\1/100)", cleaned)
+    parts: list[str] = []
     try:
-        value = _calculate(ast.parse(cleaned.strip(), mode="eval"))
+        result = _format(_calculate(ast.parse(cleaned.strip(), mode="eval"), parts))
     except ZeroDivisionError:
         raise ToolError("Division by zero.") from None
     except (SyntaxError, ValueError, OverflowError, RecursionError):
         raise ToolError("Not a valid calculation. Use only numbers, + - * / and brackets.") from None
 
-    value = round(value, 2) if abs(value) >= 1 else round(value, 4)
-    return str(int(value)) if value == int(value) else str(value)
+    return result, parts[:-1]  # the last part is the whole expression
 
 
 class DocumentTools:
