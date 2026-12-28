@@ -30,6 +30,18 @@ Press **Try the demo** on the login page: no sign-up, and two sample documents a
 
 ![Refusal](docs/refusal.png)
 
+**Upload documents and follow their status**
+
+![Documents](docs/documents.png)
+
+**Summarize a document**
+
+![Summary](docs/summary.png)
+
+**Login with a one-click demo**
+
+![Login](docs/login.png)
+
 ## 📖 Overview
 
 DocuRAG demonstrates a complete modern RAG pipeline rather than a basic "chat with PDF" demo: document ingestion with OCR fallback, structure-aware chunking, hybrid vector + BM25 retrieval, reranking, conversational query rewriting, grounded generation with citation traceability, and a developer-facing retrieval debugger and evaluation dashboard.

@@ -55,5 +55,5 @@ def dashboard_summary(db: Session = Depends(get_db), user: User = Depends(get_cu
         "average_retrieval_score": round(float(avg_grounding), 2) if avg_grounding else 0.0,
         "recent_documents": [{"id": d.id, "filename": d.filename, "status": d.status} for d in recent_documents],
         "recent_conversations": [{"id": c.id, "title": c.title, "updated_at": c.updated_at} for c in recent_conversations],
-        "processing_status": {str(status): count for status, count in processing_counts},
+        "processing_status": {status.value: count for status, count in processing_counts},
     }

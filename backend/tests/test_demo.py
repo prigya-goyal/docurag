@@ -65,3 +65,26 @@ def test_deleting_a_demo_document_keeps_the_sample(client, monkeypatch):
     for d in client.get(f"/api/knowledge-bases/{kb_id}/documents", headers=headers).json():
         assert client.delete(f"/api/knowledge-bases/{kb_id}/documents/{d['id']}", headers=headers).status_code == 200
     assert len(list(demo.SAMPLE_DIR.glob("*.md"))) == 2
+
+
+def test_comparison_sees_everything_in_short_documents(client, monkeypatch):
+    prompts = []
+
+    class FakeLLM:
+        def generate(self, system, user, max_tokens):
+            prompts.append(user)
+            return "### CHANGED\n* Room rent [1]"
+
+    monkeypatch.setattr("app.api.compare.get_llm_provider", FakeLLM)
+    headers, kb_id = start(client)
+    documents = {d["filename"]: d["id"] for d in client.get(f"/api/knowledge-bases/{kb_id}/documents", headers=headers).json()}
+    order = ["silver-health-plan.md", "gold-health-plan.md"]
+    result = client.post(f"/api/knowledge-bases/{kb_id}/compare", headers=headers,
+                         json={"document_ids": [documents[name] for name in order]}).json()
+    assert result["documents_compared"] == order
+    assert "up to Rs 5,000 per day" in prompts[0] and "no limit on room rent" in prompts[0]
+
+
+def test_dashboard_shows_readable_status(client):
+    headers, _ = start(client)
+    assert client.get("/api/dashboard", headers=headers).json()["processing_status"] == {"COMPLETED": 2}

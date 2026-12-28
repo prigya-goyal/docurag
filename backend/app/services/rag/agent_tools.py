@@ -97,6 +97,30 @@ def calculate(expression: str, known_text: str) -> tuple[str, list[str]]:
     return result, parts[:-1]  # the last part is the whole expression
 
 
+def document_excerpts(db: Session, doc: Document, limit: int) -> tuple[list[dict], int]:
+    """Returns excerpts from a whole document in reading order, and its total number of excerpts."""
+    chunks = db.query(Chunk).filter(Chunk.document_id == doc.id).order_by(Chunk.chunk_index).all()
+    total = len(chunks)
+    if total > limit:  # too long: take excerpts spread evenly from start to end
+        step = (total - 1) / (limit - 1)
+        chunks = [chunks[round(i * step)] for i in range(limit)]
+    return [
+        {
+            "chunk_id": c.id,
+            "text": c.text,
+            "metadata": {
+                "document_id": doc.id,
+                "filename": doc.filename,
+                "page_number": c.page_number,
+                "section": c.section,
+            },
+            # Chosen by document, not by similarity, so there is no search score to report.
+            "hybrid_score": 1.0,
+        }
+        for c in chunks
+    ], total
+
+
 class DocumentTools:
     def __init__(self, db: Session, knowledge_base_id: str, document_ids: list[str] | None):
         self.db = db
@@ -125,25 +149,4 @@ class DocumentTools:
         return rerank(query, hybrid_retrieve(self.db, query, self.knowledge_base_id, ids))
 
     def read_document(self, document: str) -> tuple[list[dict], int]:
-        """Returns excerpts from the whole document in reading order, and its total number of excerpts."""
-        doc = self._find_document(document)
-        chunks = self.db.query(Chunk).filter(Chunk.document_id == doc.id).order_by(Chunk.chunk_index).all()
-        total = len(chunks)
-        if total > MAX_DOCUMENT_CHUNKS:  # too long: take excerpts spread evenly from start to end
-            step = (total - 1) / (MAX_DOCUMENT_CHUNKS - 1)
-            chunks = [chunks[round(i * step)] for i in range(MAX_DOCUMENT_CHUNKS)]
-        return [
-            {
-                "chunk_id": c.id,
-                "text": c.text,
-                "metadata": {
-                    "document_id": doc.id,
-                    "filename": doc.filename,
-                    "page_number": c.page_number,
-                    "section": c.section,
-                },
-                # Chosen by document name, not by similarity, so there is no search score to report.
-                "hybrid_score": 1.0,
-            }
-            for c in chunks
-        ], total
+        return document_excerpts(self.db, self._find_document(document), MAX_DOCUMENT_CHUNKS)

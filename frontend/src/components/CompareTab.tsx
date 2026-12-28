@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { GitCompare, Loader2 } from "lucide-react";
 import toast from "react-hot-toast";
 import { compareApi, documentApi } from "../api/endpoints";
-import type { DocumentItem } from "../types";
+import type { Citation, DocumentItem } from "../types";
+import AnswerWithCitations from "./AnswerWithCitations";
+import SourceViewerModal from "./SourceViewerModal";
 import { extractErrorMessage } from "../api/client";
 
 export default function CompareTab({ kbId }: { kbId: string }) {
@@ -10,7 +12,8 @@ export default function CompareTab({ kbId }: { kbId: string }) {
   const [selected, setSelected] = useState<string[]>([]);
   const [focus, setFocus] = useState("");
   const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<{ comparison: string; citations: any[]; documents_compared: string[] } | null>(null);
+  const [viewingCitation, setViewingCitation] = useState<Citation | null>(null);
+  const [result, setResult] = useState<{ comparison: string; citations: Citation[]; documents_compared: string[] } | null>(null);
 
   useEffect(() => {
     documentApi.list(kbId).then((res) => setDocs(res.data.filter((d) => d.status === "COMPLETED")));
@@ -79,10 +82,14 @@ export default function CompareTab({ kbId }: { kbId: string }) {
         {result && (
           <div>
             <p className="text-xs text-ink-400 mb-3">Comparing: {result.documents_compared.join(", ")}</p>
-            <div className="whitespace-pre-wrap text-sm leading-relaxed">{result.comparison}</div>
+            <div className="text-sm">
+              <AnswerWithCitations text={result.comparison} citations={result.citations} onCitationClick={setViewingCitation} />
+            </div>
           </div>
         )}
       </div>
+
+      {viewingCitation && <SourceViewerModal kbId={kbId} citation={viewingCitation} onClose={() => setViewingCitation(null)} />}
     </div>
   );
 }

@@ -38,8 +38,11 @@ export default function AnswerWithCitations({
       });
     });
 
-  // Light Markdown only: "* item" bullets and **bold**.
-  const segments = text.replace(/^(\s*)[*-]\s+/gm, "$1• ").split(/(\*\*.+?\*\*)/g);
+  // Light Markdown only: "### Heading", "* item" bullets and **bold**.
+  const segments = text
+    .replace(/^#{1,6}\s+(.+)$/gm, (_, heading: string) => `**${heading.replace(/\*\*/g, "")}**`)
+    .replace(/^(\s*)[*-]\s+/gm, "$1• ")
+    .split(/(\*\*.+?\*\*)/g);
 
   return (
     <p className="whitespace-pre-wrap leading-relaxed">

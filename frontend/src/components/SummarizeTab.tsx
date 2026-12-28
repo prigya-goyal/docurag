@@ -4,6 +4,7 @@ import toast from "react-hot-toast";
 import { documentApi, questionsApi, summarizeApi } from "../api/endpoints";
 import type { DocumentItem } from "../types";
 import { extractErrorMessage } from "../api/client";
+import AnswerWithCitations from "./AnswerWithCitations";
 
 const SUMMARY_MODES = [
   { value: "executive", label: "Executive summary" },
@@ -108,11 +109,11 @@ export default function SummarizeTab({ kbId }: { kbId: string }) {
           Generate summary
         </button>
         {summary && (
-          <div className="mt-4 text-sm leading-relaxed whitespace-pre-wrap border-t border-ink-100 dark:border-ink-800 pt-4">
+          <div className="mt-4 text-sm border-t border-ink-100 dark:border-ink-800 pt-4">
             {summary.strategy === "map_reduce" && (
               <p className="text-xs text-ink-400 mb-2 font-mono">Used hierarchical map-reduce summarization (long document)</p>
             )}
-            {summary.summary}
+            <AnswerWithCitations text={summary.summary} citations={[]} onCitationClick={() => {}} />
           </div>
         )}
       </section>
