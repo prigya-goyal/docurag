@@ -4,13 +4,15 @@ import { FileStack, Loader2 } from "lucide-react";
 import toast from "react-hot-toast";
 import { useAuth } from "../context/AuthContext";
 import { extractErrorMessage } from "../api/client";
+import { kbApi } from "../api/endpoints";
 
 export default function LoginPage() {
-  const { login } = useAuth();
+  const { login, startDemo } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [startingDemo, setStartingDemo] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -22,6 +24,19 @@ export default function LoginPage() {
       toast.error(extractErrorMessage(err));
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function handleDemo() {
+    setStartingDemo(true);
+    try {
+      await startDemo();
+      const kbs = await kbApi.list();
+      navigate(kbs.data.length ? `/knowledge-bases/${kbs.data[0].id}` : "/");
+    } catch (err) {
+      toast.error(extractErrorMessage(err));
+    } finally {
+      setStartingDemo(false);
     }
   }
 
@@ -64,13 +79,24 @@ export default function LoginPage() {
             </div>
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || startingDemo}
               className="w-full flex items-center justify-center gap-2 bg-ink-900 dark:bg-amber-500 text-white dark:text-ink-950 font-medium text-sm py-2.5 rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60"
             >
               {loading && <Loader2 size={15} className="animate-spin" />}
               Sign in
             </button>
           </form>
+
+          <button
+            type="button"
+            onClick={handleDemo}
+            disabled={loading || startingDemo}
+            className="w-full flex items-center justify-center gap-2 mt-3 border border-ink-200 dark:border-ink-700 text-ink-900 dark:text-ink-50 font-medium text-sm py-2.5 rounded-lg hover:border-amber-500 transition-colors disabled:opacity-60"
+          >
+            {startingDemo && <Loader2 size={15} className="animate-spin" />}
+            {startingDemo ? "Preparing sample documents…" : "Try the demo"}
+          </button>
+          <p className="text-xs text-ink-400 mt-2 text-center">No sign-up needed. Comes with two sample documents.</p>
         </div>
 
         <p className="text-center text-sm text-ink-400 mt-5">
@@ -78,6 +104,10 @@ export default function LoginPage() {
           <Link to="/register" className="text-amber-600 dark:text-amber-400 font-medium hover:underline">
             Create one
           </Link>
+        </p>
+        <p className="text-center text-xs text-ink-400 mt-3">
+          The live site runs on a free server that clears accounts when it restarts. If your login stops working, create the
+          account again.
         </p>
       </div>
     </div>

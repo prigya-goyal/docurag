@@ -7,6 +7,7 @@ from app.core.rate_limit import limiter
 from app.core.security import create_access_token, hash_password, validate_password, verify_password
 from app.models.models import User
 from app.schemas.schemas import Token, UserLogin, UserOut, UserRegister, UserUpdate
+from app.services.demo import create_demo_account
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -39,6 +40,13 @@ def login(request: Request, payload: UserLogin, db: Session = Depends(get_db)):
 
     token = create_access_token(subject=user.id)
     return Token(access_token=token, user=UserOut.model_validate(user))
+
+
+@router.post("/demo", response_model=Token)
+@limiter.limit("30/hour")
+def demo(request: Request, db: Session = Depends(get_db)):
+    user = create_demo_account(db)
+    return Token(access_token=create_access_token(subject=user.id), user=UserOut.model_validate(user))
 
 
 @router.get("/me", response_model=UserOut)

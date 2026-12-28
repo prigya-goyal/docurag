@@ -14,9 +14,13 @@ Built with **React, TypeScript, FastAPI, Python, ChromaDB, SQLAlchemy, and the G
 
 **[Try DocuRAG](https://docurag-1.onrender.com)**
 
-Create an account, upload a document and ask a question. The first request can take about a minute because the free server sleeps when idle. Demo data may be reset, so please don't upload anything private.
+Press **Try the demo** on the login page: no sign-up, and two sample documents are ready. The first request can take about a minute because the free server sleeps when idle. Accounts are cleared when it restarts, so please don't upload anything private.
 
 ## 📸 Screenshots
+
+**Agent mode: it searches both policies, calculates, then answers with sources**
+
+![Agent mode](docs/agent.png)
 
 **Answer with clickable citations**
 
@@ -75,7 +79,7 @@ What keeps it in check:
 - It stops after 6 steps or when it repeats itself
 - The last messages of the chat are passed along, so follow-up questions work
 
-To try it, upload the two fictional policies in [`docs/samples`](docs/samples) and ask: *"What does the Silver plan cost a family per year with tax, and how much more is Gold?"*
+To try it, open the demo (it comes with two [fictional policies](backend/app/demo)), turn on **Agent** and ask: *"What does the Silver plan cost a family per year with tax, and how much more is Gold?"*
 
 ### 📚 Knowledge Base Management
 - Multiple isolated knowledge bases per user
@@ -212,6 +216,7 @@ docurag
 ├── backend
 │   ├── app
 │   │   ├── api            # route handlers
+│   │   ├── demo           # sample documents for the demo account
 │   │   ├── core           # config, database, security, caching, rate limiting
 │   │   ├── models         # SQLAlchemy models
 │   │   ├── schemas        # Pydantic request/response schemas
@@ -322,6 +327,7 @@ Set `RERANKER_ENABLED=true` to turn on reranking. It downloads a model on first 
 ## ✅ Implemented Features
 
 - ✔ JWT Authentication
+- ✔ One-click demo account with sample documents
 - ✔ Knowledge base management (create, rename, delete)
 - ✔ Multi-format document upload with async processing
 - ✔ OCR fallback for scanned PDFs

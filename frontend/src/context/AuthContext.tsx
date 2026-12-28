@@ -7,6 +7,7 @@ interface AuthContextValue {
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
   register: (email: string, fullName: string, password: string) => Promise<void>;
+  startDemo: () => Promise<void>;
   logout: () => void;
 }
 
@@ -54,13 +55,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     persist(res.data.access_token, res.data.user);
   };
 
+  const startDemo = async () => {
+    const res = await authApi.demo();
+    persist(res.data.access_token, res.data.user);
+  };
+
   const logout = () => {
     localStorage.removeItem("docurag_token");
     localStorage.removeItem("docurag_user");
     setUser(null);
   };
 
-  return <AuthContext.Provider value={{ user, loading, login, register, logout }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ user, loading, login, register, startDemo, logout }}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {

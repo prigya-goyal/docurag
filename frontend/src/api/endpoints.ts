@@ -14,6 +14,7 @@ export const authApi = {
     api.post<{ access_token: string; user: User }>("/api/auth/register", data),
   login: (data: { email: string; password: string }) =>
     api.post<{ access_token: string; user: User }>("/api/auth/login", data),
+  demo: () => api.post<{ access_token: string; user: User }>("/api/auth/demo"),
   me: () => api.get<User>("/api/auth/me"),
 };
 
