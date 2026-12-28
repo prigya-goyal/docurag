@@ -194,6 +194,7 @@ The two setups performed about the same: a one-question difference on a set this
 - **Citations opening the wrong source:** the UI matched citation numbers by list position. Each citation now keeps its original excerpt number, and grouped markers like `[2, 3]` work too.
 - **Large PDFs failing to process:** embedding requests went over the API's per-minute limit. Batches are now spaced out to stay under it.
 - **One of two files uploaded together failing:** right after a restart, both uploads tried to create the vector database at the same moment. Creating it now happens behind a lock.
+- **Chat waiting forever:** a Gemini request once never got a reply, and the code had no time limit. Every request now stops after 30 seconds and is tried again, and the user sees a clear message if the AI service stays down.
 - **Wrong numbers marked HIGH confidence:** the score only looked at retrieval strength. Answers with a number that is not in the retrieved text are now marked LOW with a warning.
 
 ## ⚠️ Known Limitations

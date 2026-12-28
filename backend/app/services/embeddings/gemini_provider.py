@@ -1,9 +1,8 @@
 import time
 
-from google import genai
-from google.genai import errors, types
-from tenacity import retry, retry_if_exception, stop_after_attempt, wait_exponential
+from google.genai import types
 
+from app.core.gemini import create_client, retry_temporary_errors
 from app.services.embeddings.base import EmbeddingProvider
 
 # 768 is Google's recommended balance of quality vs. storage/compute cost
@@ -14,20 +13,6 @@ OUTPUT_DIMENSIONS = 768
 # is about 80 per minute, which leaves some room for live search queries.
 BATCH_SIZE = 20
 SECONDS_BETWEEN_BATCHES = 15
-
-
-def _is_rate_limit_error(exc: BaseException) -> bool:
-    # Only retry on 429 (quota/rate limit) — a real auth or bad-request error
-    # should fail immediately rather than silently retrying 4 times.
-    return isinstance(exc, errors.ClientError) and getattr(exc, "code", None) == 429
-
-
-_retry_on_rate_limit = retry(
-    retry=retry_if_exception(_is_rate_limit_error),
-    wait=wait_exponential(multiplier=1, min=2, max=60),
-    stop=stop_after_attempt(6),
-    reraise=True,
-)
 
 
 class GeminiEmbeddingProvider(EmbeddingProvider):
@@ -49,10 +34,10 @@ class GeminiEmbeddingProvider(EmbeddingProvider):
     def __init__(self, api_key: str, model: str = "gemini-embedding-001"):
         if not api_key:
             raise ValueError("GEMINI_API_KEY is required when EMBEDDING_PROVIDER=gemini")
-        self.client = genai.Client(api_key=api_key)
+        self.client = create_client(api_key)
         self.model = model
 
-    @_retry_on_rate_limit
+    @retry_temporary_errors(max_attempts=6, max_wait=60)
     def _embed_batch(self, texts: list[str], task_type: str) -> list[list[float]]:
         response = self.client.models.embed_content(
             model=self.model,

@@ -1,9 +1,11 @@
 import logging
 from pathlib import Path
 
+import httpx
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from google.genai import errors
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
@@ -55,6 +57,13 @@ app.add_middleware(
 
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+
+
+@app.exception_handler(httpx.TransportError)
+@app.exception_handler(errors.APIError)
+async def ai_service_error_handler(request: Request, exc: Exception):
+    logger.error("AI service failed on %s %s: %s", request.method, request.url.path, exc)
+    return JSONResponse(status_code=503, content={"detail": "The AI service is not responding. Please try again in a minute."})
 
 
 @app.exception_handler(Exception)
